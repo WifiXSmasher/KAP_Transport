@@ -1,0 +1,26 @@
+{% extends 'transport/base.html' %}
+{% block title %}{{ title }} - KAP Transports{% endblock %}
+{% block content %}
+<div class="topbar no-print">
+  <h5 class="page-title"><i class="bi bi-people me-2"></i>{{ title }}</h5>
+  <a href="{% url 'party_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+<div class="row"><div class="col-md-6">
+<div class="card"><div class="card-body p-4">
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label fw-semibold">Party Name *</label>{{ form.name }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">City / Location</label>{{ form.city }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Phone</label>{{ form.phone }}</div>
+      <div class="col-12"><label class="form-label fw-semibold">Address</label>{{ form.address }}</div>
+      <div class="col-12"><label class="form-label fw-semibold">GST Number</label>{{ form.gst_no }}</div>
+      <div class="col-12"><div class="form-check mt-1">{{ form.active }}<label class="form-check-label ms-2">Active</label></div></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Party</button>
+      <a href="{% url 'party_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

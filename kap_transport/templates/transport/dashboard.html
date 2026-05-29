@@ -1,0 +1,61 @@
+{% extends 'transport/base.html' %}
+{% block title %}Dashboard - KAP Transports{% endblock %}
+{% block content %}
+<div class="topbar no-print">
+  <h5 class="page-title"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h5>
+  <a href="{% url 'voucher_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>New Voucher</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="number">{{ total_vouchers }}</div>
+      <div class="label"><i class="bi bi-receipt me-1"></i>Total Vouchers</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="number">{{ this_month }}</div>
+      <div class="label"><i class="bi bi-calendar me-1"></i>This Month</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="number">{{ total_parties }}</div>
+      <div class="label"><i class="bi bi-people me-1"></i>Active Parties</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="number">{{ total_routes }}</div>
+      <div class="label"><i class="bi bi-signpost-2 me-1"></i>Active Routes</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history me-2"></i>Recent Vouchers</span>
+    <a href="{% url 'voucher_list' %}" class="btn btn-outline-secondary btn-sm">View All</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr>
+        <th>Date</th><th>LR No</th><th>Consigner</th><th>Consignee</th><th>Route</th><th>Boxes</th><th class="text-end">Amount</th>
+      </tr></thead>
+      <tbody>
+      {% for v in recent %}
+      <tr>
+        <td>{{ v.date|date:"d M Y" }}</td>
+        <td><a href="{% url 'voucher_detail' v.pk %}"><strong>{{ v.lr_no }}</strong></a></td>
+        <td>{{ v.consigner }}</td>
+        <td>{{ v.consignee }}</td>
+        <td>{{ v.route }}</td>
+        <td>{{ v.no_of_boxes }}</td>
+        <td class="text-end">&#8377;{{ v.amount }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No vouchers yet. <a href="{% url 'voucher_add' %}">Create the first one</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

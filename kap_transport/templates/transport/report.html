@@ -1,0 +1,79 @@
+{% extends 'transport/base.html' %}
+{% block title %}Monthly Report - KAP Transports{% endblock %}
+{% block content %}
+<div class="topbar no-print">
+  <h5 class="page-title"><i class="bi bi-file-earmark-bar-graph me-2"></i>Monthly Activity Report</h5>
+  {% if vouchers %}
+  <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+  {% endif %}
+</div>
+
+<div class="card mb-3 no-print">
+  <div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Month</label>{{ form.month }}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Year</label>{{ form.year }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Consigner (optional)</label>{{ form.consigner }}
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Generate Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if vouchers %}
+<div class="card">
+  <div class="card-header">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <strong>KAP TRANSPORTS</strong> &nbsp;—&nbsp; Monthly Activity Report &nbsp;—&nbsp; <strong>{{ month_label }}</strong>
+        {% if form.cleaned_data.consigner %}&nbsp;|&nbsp; {{ form.cleaned_data.consigner }}{% endif %}
+      </div>
+      <div class="text-muted small">{{ vouchers|length }} entries</div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead><tr>
+        <th style="width:90px">DATE</th>
+        <th>PARTY NAME</th>
+        <th>LR No</th>
+        <th>INVOICE No</th>
+        <th class="text-center">NO. OF BOX</th>
+        <th class="text-end">AMOUNT</th>
+      </tr></thead>
+      <tbody>
+      {% for v in vouchers %}
+      <tr>
+        <td>{{ v.date|date:"d-m-Y" }}</td>
+        <td>{{ v.consigner.name }}</td>
+        <td>{{ v.lr_no }}</td>
+        <td>{{ v.invoice_no }}</td>
+        <td class="text-center">{{ v.no_of_boxes }}</td>
+        <td class="text-end">{{ v.amount }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold" style="border-top:2px solid #1a2340">
+          <td colspan="4" class="text-end">TOTAL</td>
+          <td class="text-center">{{ total_boxes }}</td>
+          <td class="text-end">{{ total_amount }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% elif request.GET %}
+<div class="card"><div class="card-body text-center text-muted py-5">
+  <i class="bi bi-inbox" style="font-size:2rem"></i>
+  <p class="mt-2">No vouchers found for the selected period.</p>
+</div></div>
+{% endif %}
+{% endblock %}

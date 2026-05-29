@@ -1,0 +1,48 @@
+{% extends 'transport/base.html' %}
+{% block title %}Vouchers - KAP Transports{% endblock %}
+{% block content %}
+<div class="topbar no-print">
+  <h5 class="page-title"><i class="bi bi-list-ul me-2"></i>All Vouchers</h5>
+  <a href="{% url 'voucher_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>New Voucher</a>
+</div>
+<div class="card mb-3 no-print">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label small">Consigner</label>
+        <input type="text" name="consigner" class="form-control form-control-sm" value="{{ q_consigner }}" placeholder="Search..."></div>
+      <div class="col-md-3"><label class="form-label small">Date</label>
+        <input type="date" name="date" class="form-control form-control-sm" value="{{ q_date }}"></div>
+      <div class="col-md-3"><label class="form-label small">LR No</label>
+        <input type="text" name="lr" class="form-control form-control-sm" value="{{ q_lr }}" placeholder="LR number..."></div>
+      <div class="col-md-3"><button type="submit" class="btn btn-secondary btn-sm w-100">Filter</button></div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr>
+        <th>Date</th><th>LR No</th><th>Consigner</th><th>Consignee</th><th>Route</th><th>Invoice</th><th>Boxes</th><th class="text-end">Amount</th><th class="no-print">Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for v in vouchers %}
+      <tr>
+        <td>{{ v.date|date:"d/m/Y" }}</td>
+        <td><a href="{% url 'voucher_detail' v.pk %}"><strong>{{ v.lr_no }}</strong></a></td>
+        <td>{{ v.consigner }}</td>
+        <td>{{ v.consignee }}</td>
+        <td>{{ v.route }}</td>
+        <td>{{ v.invoice_no }}</td>
+        <td>{{ v.no_of_boxes }}</td>
+        <td class="text-end">&#8377;{{ v.amount }}</td>
+        <td class="no-print">
+          <a href="{% url 'voucher_edit' v.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No vouchers found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
