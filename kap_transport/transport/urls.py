@@ -19,7 +19,9 @@ urlpatterns = [
     path('routes/<int:pk>/edit/', views.route_edit, name='route_edit'),
     # Vouchers
     path('vouchers/', views.voucher_list, name='voucher_list'),
+    path('vouchers/download/', views.voucher_download, name='voucher_download'),
     path('vouchers/add/', views.voucher_add, name='voucher_add'),
+    path('vouchers/<int:pk>/download/', views.voucher_bill_download, name='voucher_bill_download'),
     path('vouchers/<int:pk>/', views.voucher_detail, name='voucher_detail'),
     path('vouchers/<int:pk>/edit/', views.voucher_edit, name='voucher_edit'),
     # Report & Backup

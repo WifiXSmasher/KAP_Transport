@@ -18,7 +18,8 @@
         <label class="form-label small fw-semibold">Year</label>{{ form.year }}
       </div>
       <div class="col-md-4">
-        <label class="form-label small fw-semibold">Consigner (optional)</label>{{ form.consigner }}
+        <label class="form-label small fw-semibold">Consigner</label>{{ form.consigner }}
+        {% if form.consigner.errors %}<div class="text-danger small">{{ form.consigner.errors|striptags }}</div>{% endif %}
       </div>
       <div class="col-md-3">
         <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Generate Report</button>
@@ -29,20 +30,30 @@
 
 {% if vouchers %}
 <div class="card">
-  <div class="card-header">
-    <div class="d-flex justify-content-between align-items-center">
+  <div class="card-header report-header">
+    <div class="d-flex justify-content-between align-items-start gap-3">
       <div>
-        <strong>KAP TRANSPORTS</strong> &nbsp;—&nbsp; Monthly Activity Report &nbsp;—&nbsp; <strong>{{ month_label }}</strong>
-        {% if form.cleaned_data.consigner %}&nbsp;|&nbsp; {{ form.cleaned_data.consigner }}{% endif %}
+        <h5 class="mb-1">KAP TRANSPORTS</h5>
+        <div>3/776, Panikar Road</div>
+        <div>Kozhikode, Kerala - 673011</div>
+        <div>GST No: 32EMOPP4910C1Z7</div>
+        <div>Mob: 9446635069, 9400107632</div>
       </div>
-      <div class="text-muted small">{{ vouchers|length }} entries</div>
+      <div class="text-end">
+        <div class="fw-bold">Monthly Activity Report</div>
+        <div>{{ month_label }}</div>
+        <div class="small mt-1">Consigner: <strong>{{ selected_consigner }}</strong></div>
+      </div>
     </div>
+  </div>
+  <div class="px-3 py-2 border-bottom small text-muted">
+    Total entries: {{ vouchers|length }}
   </div>
   <div class="card-body p-0">
     <table class="table table-sm table-hover mb-0">
       <thead><tr>
         <th style="width:90px">DATE</th>
-        <th>PARTY NAME</th>
+        <th>CONSIGNEE</th>
         <th>LR No</th>
         <th>INVOICE No</th>
         <th class="text-center">NO. OF BOX</th>
@@ -52,7 +63,9 @@
       {% for v in vouchers %}
       <tr>
         <td>{{ v.date|date:"d-m-Y" }}</td>
-        <td>{{ v.consigner.name }}</td>
+        <td>
+          {{ v.consignee.name }}{% if v.to_stop %} to {{ v.to_stop }}{% elif v.delivery_at %} to {{ v.delivery_at }}{% endif %}
+        </td>
         <td>{{ v.lr_no }}</td>
         <td>{{ v.invoice_no }}</td>
         <td class="text-center">{{ v.no_of_boxes }}</td>
@@ -70,10 +83,10 @@
     </table>
   </div>
 </div>
-{% elif request.GET %}
+{% elif report_requested %}
 <div class="card"><div class="card-body text-center text-muted py-5">
   <i class="bi bi-inbox" style="font-size:2rem"></i>
-  <p class="mt-2">No vouchers found for the selected period.</p>
+  <p class="mt-2">No vouchers found for {{ selected_consigner }} in {{ month_label }}.</p>
 </div></div>
 {% endif %}
 {% endblock %}

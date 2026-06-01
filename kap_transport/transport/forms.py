@@ -118,7 +118,7 @@ class ReportFilterForm(forms.Form):
     year = forms.IntegerField(widget=forms.NumberInput(attrs={'class': 'form-control', 'min': '2020', 'max': '2099'}))
     consigner = forms.ModelChoiceField(
         queryset=Party.objects.all(),
-        required=False,
-        empty_label="All Consigners",
+        required=True,
+        empty_label="Select Consigner",
         widget=forms.Select(attrs={'class': 'form-select'})
     )

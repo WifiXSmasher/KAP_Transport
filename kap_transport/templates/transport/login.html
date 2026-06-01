@@ -1,14 +1,42 @@
 {% extends 'transport/base.html' %}
 {% block title %}Login - KAP Transports{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
+
+<style>
+  body {
+    background-image: url('/static/images/login_bg.jpg'); 
+    background-size: cover;       
+    background-position: center;  
+    background-repeat:  repeat; /* Fixed a small typo here from 'repeat' to 'no-repeat' */
+   
+  }
+
+  /* Glassmorphism Effect */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.45) !important; /* Semi-transparent white */
+    backdrop-filter: blur(10px);                      /* The "glass" blur effect */
+    -webkit-backdrop-filter: blur(10px);              /* Safari support */
+    border: 1px solid rgba(255, 255, 255, 0.25) !important; /* Subtle light border */
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;  /* Soft drop shadow */
+    border-radius: 12px;
+  }
+
+  /* Shifting the column slightly to the left */
+  .shift-left {
+    transform: translateX(-10%); /* Adjust this percentage to move it more or less left */
+  }
+</style>
+
+<!-- Added 'shift-left' to the column wrapper -->
+<div class="row justify-content-center shift-left">
   <div class="col-md-4">
     <div class="text-center mb-4">
       <i class="bi bi-truck" style="font-size:3rem;color:#1a2340"></i>
       <h4 class="mt-2 fw-bold">KAP Transports</h4>
       <p class="text-muted">Delivery Management System</p>
     </div>
-    <div class="card">
+    <!-- Added 'glass-card' class here -->
+    <div class="card glass-card">
       <div class="card-body p-4">
         <h5 class="fw-bold mb-3">Sign In</h5>
         {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}

@@ -1,4 +1,6 @@
+import csv
 import os, shutil, datetime
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout, authenticate
@@ -126,24 +128,70 @@ def route_edit(request, pk):
 
 # ── Vouchers ──────────────────────────────────────────────────────────────────
 
-@login_required
-def voucher_list(request):
+def filtered_vouchers(params):
     vouchers = DeliveryVoucher.objects.select_related(
         'consigner', 'consignee', 'route', 'from_stop', 'to_stop', 'booking_clerk'
     )
-    q_consigner = request.GET.get('consigner', '')
-    q_date = request.GET.get('date', '')
-    q_lr = request.GET.get('lr', '')
+    q_consigner = params.get('consigner', '')
+    q_from_date = params.get('from_date', '')
+    q_to_date = params.get('to_date', '')
+    q_lr = params.get('lr', '')
     if q_consigner:
         vouchers = vouchers.filter(consigner__name__icontains=q_consigner)
-    if q_date:
-        vouchers = vouchers.filter(date=q_date)
+    if q_from_date:
+        vouchers = vouchers.filter(date__gte=q_from_date)
+    if q_to_date:
+        vouchers = vouchers.filter(date__lte=q_to_date)
     if q_lr:
         vouchers = vouchers.filter(lr_no__icontains=q_lr)
+    return vouchers, {
+        'q_consigner': q_consigner,
+        'q_from_date': q_from_date,
+        'q_to_date': q_to_date,
+        'q_lr': q_lr,
+    }
+
+@login_required
+def voucher_list(request):
+    vouchers, filters = filtered_vouchers(request.GET)
     return render(request, 'transport/voucher_list.html', {
         'vouchers': vouchers[:100],
-        'q_consigner': q_consigner, 'q_date': q_date, 'q_lr': q_lr,
+        **filters,
     })
+
+@login_required
+def voucher_download(request):
+    vouchers, _ = filtered_vouchers(request.GET)
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="vouchers.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'Date', 'LR No', 'Consigner', 'Consignee', 'From', 'To', 'Route',
+        'Lorry No', 'Invoice No', 'Boxes', 'Articles', 'Approx Weight Kg',
+        'Amount', 'Delivery At', 'To Pay', 'Declared Value', 'Remarks',
+    ])
+    for voucher in vouchers:
+        writer.writerow([
+            voucher.date.strftime('%d-%m-%Y'),
+            voucher.lr_no,
+            voucher.consigner,
+            voucher.consignee,
+            voucher.from_stop or '',
+            voucher.to_stop or '',
+            voucher.route,
+            voucher.lorry_no,
+            voucher.invoice_no,
+            voucher.no_of_boxes,
+            voucher.no_of_articles or '',
+            voucher.approx_weight_kg or '',
+            voucher.amount,
+            voucher.delivery_at,
+            voucher.to_pay or '',
+            voucher.declared_value or '',
+            voucher.remarks,
+        ])
+    return response
 
 @login_required
 def voucher_add(request):
@@ -173,24 +221,34 @@ def voucher_detail(request, pk):
     voucher = get_object_or_404(DeliveryVoucher, pk=pk)
     return render(request, 'transport/voucher_detail.html', {'voucher': voucher})
 
+@login_required
+def voucher_bill_download(request, pk):
+    voucher = get_object_or_404(
+        DeliveryVoucher.objects.select_related(
+            'consigner', 'consignee', 'route', 'from_stop', 'to_stop', 'booking_clerk'
+        ),
+        pk=pk,
+    )
+    return render(request, 'transport/voucher_bill.html', {'voucher': voucher})
+
 
 # ── Monthly Report ────────────────────────────────────────────────────────────
 
 @login_required
 def monthly_report(request):
     today = timezone.now().date()
-    form = ReportFilterForm(request.GET or {'month': today.month, 'year': today.year})
-    vouchers, total_amount, total_boxes, month_label = [], 0, 0, ''
+    form = ReportFilterForm(request.GET or None, initial={'month': today.month, 'year': today.year})
+    vouchers, total_amount, total_boxes, month_label, selected_consigner = [], 0, 0, '', None
+    report_requested = False
 
-    if form.is_valid():
+    if request.GET and form.is_valid():
+        report_requested = True
         month = int(form.cleaned_data['month'])
         year = int(form.cleaned_data['year'])
-        consigner = form.cleaned_data.get('consigner')
+        selected_consigner = form.cleaned_data['consigner']
         qs = DeliveryVoucher.objects.filter(
-            date__year=year, date__month=month
+            date__year=year, date__month=month, consigner=selected_consigner
         ).select_related('consigner', 'consignee', 'route', 'from_stop', 'to_stop', 'booking_clerk').order_by('date', 'lr_no')
-        if consigner:
-            qs = qs.filter(consigner=consigner)
         vouchers = qs
         agg = qs.aggregate(ta=Sum('amount'), tb=Sum('no_of_boxes'))
         total_amount = agg['ta'] or 0
@@ -199,7 +257,9 @@ def monthly_report(request):
 
     return render(request, 'transport/report.html', {
         'form': form, 'vouchers': vouchers,
-        'total_amount': total_amount, 'total_boxes': total_boxes, 'month_label': month_label,
+        'total_amount': total_amount, 'total_boxes': total_boxes,
+        'month_label': month_label, 'selected_consigner': selected_consigner,
+        'report_requested': report_requested,
     })
 
 

@@ -9,7 +9,7 @@ Then open your browser to: http://localhost:8000
 
 DEFAULT LOGIN:
   Username: admin
-  Password: admin123
+  Password: @dmin1234$
 
 FIRST TIME SETUP:
   1. Go to Master Data > Parties and add your consigners and consignees
